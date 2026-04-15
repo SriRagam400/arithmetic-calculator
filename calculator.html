@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arithmetic Basic Calculator</title>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(21, 0, 254, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(21, 0, 254, 0.15) 0%, transparent 50%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #e0e0e0;
+    }
+
+    .calculator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 30px;
+      color: #000000;
+    }
+
+    h1 span {
+      color: #000000;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #a0a8c0;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(209, 175, 175, 0.489);
+      background: rgb(0, 0, 0);
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.25s, background 0.25s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"]:focus {
+      border-color: #7c83fd;
+      background: rgba(124, 131, 253, 0.1);
+    }
+
+    input[type="number"].input-error {
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .error-msg {
+      font-size: 0.78rem;
+      color: #f87171;
+      min-height: 18px;
+      margin-top: 2px;
+    }
+
+    .buttons-section {
+      margin-top: 28px;
+    }
+
+    .buttons-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #a0a8c0;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .op-btn {
+      padding: 14px 10px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #ffffff;
+    }
+
+    .op-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.15);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    .op-btn:active {
+      transform: translateY(0px);
+      filter: brightness(0.95);
+    }
+
+    .op-btn .btn-symbol {
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+
+    .op-btn .btn-name {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.85;
+    }
+
+    #btn-add      { background: linear-gradient(135deg, #002fff); }
+    #btn-subtract { background: linear-gradient(135deg, #002fff); }
+    #btn-multiply { background: linear-gradient(135deg, #00eeff); color: #0a0a1a; }
+    #btn-divide   { background: linear-gradient(135deg, #00eeff); color: #0a0a1a; }
+
+    .result-section {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: rgb(255, 255, 255);
+      border: 1px solid rgb(0, 0, 0);
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #a0a8c0;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    #result-display {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #000000;
+      word-break: break-all;
+      min-height: 28px;
+      transition: color 0.2s;
+    }
+
+    #result-display.result-error {
+      color: #f87171;
+      font-size: 1rem;
+    }
+
+    #result-display.result-ok {
+      color: #7c83fd;
+    }
+
+    .clear-btn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      background: transparent;
+      color: #a0a8c0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .clear-btn:hover {
+      border-color: #f87171;
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator-card">
+    <h1>Arithmetic <span>Calculator</span></h1>
+
+    <div class="input-group">
+      <label for="num1">Number 1</label>
+      <input type="number" id="num1" placeholder="Enter first number" />
+      <div class="error-msg" id="error-num1"></div>
+    </div>
+
+    <div class="input-group">
+      <label for="num2">Number 2</label>
+      <input type="number" id="num2" placeholder="Enter second number" />
+      <div class="error-msg" id="error-num2"></div>
+    </div>
+
+    <div class="buttons-section">
+      <div class="buttons-label">Select Operation</div>
+      <div class="btn-grid">
+        <button class="op-btn" id="btn-add"      onclick="calculate('add')">
+          <span class="btn-symbol">+</span>
+          <span class="btn-name">Add</span>
+        </button>
+        <button class="op-btn" id="btn-subtract" onclick="calculate('subtract')">
+          <span class="btn-symbol">−</span>
+          <span class="btn-name">Subtract</span>
+        </button>
+        <button class="op-btn" id="btn-multiply" onclick="calculate('multiply')">
+          <span class="btn-symbol">×</span>
+          <span class="btn-name">Multiply</span>
+        </button>
+        <button class="op-btn" id="btn-divide"   onclick="calculate('divide')">
+          <span class="btn-symbol">÷</span>
+          <span class="btn-name">Divide</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-label">Result</div>
+      <div id="result-display">—</div>
+    </div>
+
+    <button class="clear-btn" onclick="clearAll()">✕ Clear</button>
+  </div>
+
+  <script>
+    function validateInput(inputId, errorId) {
+      const inputEl = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+      const rawValue = inputEl.value.trim();
+
+      if (rawValue === '') {
+        inputEl.classList.add('input-error');
+        errorEl.textContent = 'This field is required.';
+        return null;
+      }
+
+      const parsed = parseFloat(rawValue);
+      if (isNaN(parsed) || !isFinite(parsed)) {
+        inputEl.classList.add('input-error');
+        errorEl.textContent = 'Please enter a valid number.';
+        return null;
+      }
+
+      inputEl.classList.remove('input-error');
+      errorEl.textContent = '';
+      return parsed;
+    }
+
+    function calculate(operation) {
+      const resultEl = document.getElementById('result-display');
+
+      const num1 = validateInput('num1', 'error-num1');
+      const num2 = validateInput('num2', 'error-num2');
+
+      if (num1 === null || num2 === null) {
+        resultEl.textContent = 'Fix the errors above.';
+        resultEl.className = 'result-error';
+        return;
+      }
+
+      let result;
+      let operatorSymbol;
+
+      switch (operation) {
+        case 'add':
+          result = num1 + num2;
+          operatorSymbol = '+';
+          break;
+        case 'subtract':
+          result = num1 - num2;
+          operatorSymbol = '−';
+          break;
+        case 'multiply':
+          result = num1 * num2;
+          operatorSymbol = '×';
+          break;
+        case 'divide':
+          if (num2 === 0) {
+            resultEl.textContent = 'Error: Cannot divide by zero.';
+            resultEl.className = 'result-error';
+            document.getElementById('num2').classList.add('input-error');
+            document.getElementById('error-num2').textContent = 'Divisor cannot be zero.';
+            return;
+          }
+          result = num1 / num2;
+          operatorSymbol = '÷';
+          break;
+      }
+
+      const rounded = parseFloat(result.toFixed(10));
+      resultEl.textContent = `${num1} ${operatorSymbol} ${num2} = ${rounded}`;
+      resultEl.className = 'result-ok';
+    }
+
+    function clearAll() {
+      ['num1', 'num2'].forEach(function(id) {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.classList.remove('input-error');
+      });
+      document.getElementById('error-num1').textContent = '';
+      document.getElementById('error-num2').textContent = '';
+      const resultEl = document.getElementById('result-display');
+      resultEl.textContent = '—';
+      resultEl.className = '';
+    }
+  </script>
+
+</body>
+</html>
